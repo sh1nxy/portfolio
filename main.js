@@ -122,7 +122,7 @@ dlg.onclose = () => { big.pause(); big.removeAttribute('src'); big.load(); };
 const me = window.ME || {}, tg = (me.telegram || '').replace(/^@/, ''), ig = (me.instagram || '').replace(/^@/, '');
 $('#name').textContent = me.name || 'Video og nettsider'; if (me.name) document.title = me.name + ', video og nettsider';
 const link = (h, t) => { const a = document.createElement('a'); a.className = 'plain'; a.href = h; a.textContent = t; $('#links').append(a); };
-if (tg) link('https://t.me/' + tg, 'Telegram'); if (ig) link('https://instagram.com/' + ig, 'Instagram'); if (me.email) link('mailto:' + me.email, me.email);
+if (tg) link('https://t.me/' + tg, 'Telegram'); if (ig) link('https://instagram.com/' + ig, 'Instagram'); if (me.facebook) link(me.facebook, 'Facebook'); if (me.email) link('mailto:' + me.email, me.email);
 const pick = k => $(`[data-k=${k}] [aria-pressed=true]`).textContent;
 const text = () => `Hei! Jeg trenger: ${pick('what').toLowerCase()}. Tidsramme: ${pick('when').toLowerCase()}.` + ($('#about-p').value.trim() ? `\n${$('#about-p').value.trim()}` : '');
 const refresh = () => { $('#msg').textContent = text(); };

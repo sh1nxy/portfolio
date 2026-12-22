@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virvel barbershop</title>
+<meta name="description" content="Konseptside for en barbershop der du kan klippe luggen på forsiden.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Commissioner:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Рыжая чёлка свисает на мятный кафель, под ней вывеска. Всё остальное спокойно. */
+:root{--mint:#b5d8ca;--tile:#a4cbbb;--ink:#2c0f16;--copper:#b8481a;--milk:#f3f7f1;--red:#c22a2f;
+--d:"Dela Gothic One","Arial Black",sans-serif;--b:"Commissioner","Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--mint);color:var(--ink);font:400 18px/1.55 var(--b);overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wrap{max-width:1240px;margin:auto;padding-inline:clamp(18px,4vw,48px)}
+.hero{position:relative;height:min(100svh,900px);min-height:620px;overflow:hidden;
+background:linear-gradient(var(--tile) 2px,transparent 2px) 0 0/72px 72px,linear-gradient(90deg,var(--tile) 2px,transparent 2px) 0 0/72px 72px}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.sign{position:absolute;inset:auto 0 0;padding-bottom:34px;pointer-events:none}
+.sign h1{font:400 clamp(76px,20.5vw,310px)/1.12 var(--d);letter-spacing:-.045em;margin-left:-.05em}
+.row{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between;margin-top:6px}
+.row p{max-width:34ch;font-weight:500}
+.btn{display:inline-block;pointer-events:auto;background:var(--ink);color:var(--milk);border:0;font:700 17px/1 var(--b);padding:19px 28px;text-decoration:none;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--red)}
+.link{pointer-events:auto;background:none;border:0;border-bottom:2px solid;padding:4px 0;font:500 17px var(--b);color:inherit;cursor:pointer}
+section{padding:clamp(70px,10vw,130px) 0}
+h2{font:400 clamp(34px,5vw,66px)/1 var(--d);letter-spacing:-.02em;text-wrap:balance}
+.price{background:var(--milk)}
+.price .wrap{display:grid;grid-template-columns:1fr 1.7fr;gap:40px}
+.price ul{list-style:none;padding:0}
+.price li button{width:100%;display:grid;grid-template-columns:1fr auto 110px;gap:20px;align-items:baseline;text-align:left;background:none;border:0;border-bottom:2px solid var(--ink);padding:22px 0;font:inherit;color:inherit;cursor:pointer;transition:padding .25s,background .25s,color .25s}
+.price li button:hover,.price li button[aria-pressed=true]{background:var(--copper);color:#fff;padding-inline:20px}
+.price b{font:400 clamp(20px,2.4vw,30px)/1.15 var(--d)}
+.price i{font-style:normal}.price em{font:400 26px var(--d);text-align:right;font-variant-numeric:tabular-nums}
+.men{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:50px;background:var(--ink);border:3px solid var(--ink)}
+.men article{background:var(--mint)}
+.men canvas{display:block;width:100%;height:300px;border-bottom:3px solid var(--ink)}
+.men div{padding:22px}.men h3{font:400 26px var(--d)}
+.book{background:var(--ink);color:var(--milk)}
+.book .wrap{display:grid;grid-template-columns:1fr 1fr;gap:50px 80px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 28px}
+.chips button{font:500 17px var(--b);color:inherit;background:none;border:2px solid #7d5c60;padding:12px 16px;cursor:pointer}
+.chips button:hover{border-color:var(--milk)}.chips button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:var(--ink)}
+.ticket{background:var(--copper);padding:34px;align-self:start;clip-path:polygon(0 0,100% 0,100% 100%,95% 97%,90% 100%,85% 97%,80% 100%,75% 97%,70% 100%,65% 97%,60% 100%,55% 97%,50% 100%,45% 97%,40% 100%,35% 97%,30% 100%,25% 97%,20% 100%,15% 97%,10% 100%,5% 97%,0 100%);padding-bottom:60px}
+.ticket strong{display:block;font:400 clamp(28px,3.4vw,44px)/1.1 var(--d);margin:10px 0 24px}
+.ticket .btn:hover{background:var(--milk);color:var(--ink)}
+footer{padding:30px 0;font-size:16px}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between}
+@media(max-width:760px){.price .wrap,.book .wrap,.men{grid-template-columns:1fr}.price li button{grid-template-columns:1fr auto;gap:4px 14px}.price i{grid-row:2}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="sign wrap">
+    <h1>Virvel</h1>
+    <div class="row"><p>Barbershop for hår som lever sitt eget liv. Klipp luggen vår: hold inne og dra.</p>
+    <span class="row" style="margin:0"><button class="link" id="grow">La det gro ut</button><a class="btn" href="#book">Bestill time</a></span></div>
+  </div>
+  <canvas id="hair" aria-hidden="true"></canvas>
+</header>
+
+<section class="price"><div class="wrap"><h2>Dette gjør vi</h2><ul id="list"></ul></div></section>
+
+<section><div class="wrap"><h2>Tre barberere, tre stiler</h2>
+<div class="men">
+<article><canvas data-t="short"></canvas><div><h3>Markus</h3><p>Korte klipper og rene overganger. Jobber med maskin.</p></div></article>
+<article><canvas data-t="wave"></canvas><div><h3>Leo</h3><p>Halvlangt hår og tekstur. Vet hva han skal gjøre med bølgene.</p></div></article>
+<article><canvas data-t="curl"></canvas><div><h3>Timur</h3><p>Krøller og skjegg. Klipper bare med saks.</p></div></article>
+</div></div></section>
+
+<section class="book" id="book"><div class="wrap">
+<div><h2>Timebestilling</h2><br><p>Barberer</p><div class="chips" data-k="who"><button>Markus</button><button>Leo</button><button>Timur</button></div>
+<p>Dag</p><div class="chips" data-k="day" id="days"></div>
+<p>Klokkeslett</p><div class="chips" data-k="time"><button>10:00</button><button>11:30</button><button>13:00</button><button>15:30</button><button>17:00</button><button>19:00</button></div></div>
+<div class="ticket" aria-live="polite"><span id="t1"></span><strong id="t2"></strong><button class="btn" id="ok">Bekreft timen</button></div>
+</div></section>
+
+<footer><div class="wrap"><span>Virvel er et konsept, salongen finnes ikke</span><a href="../index.html#sites">Tilbake til porteføljen</a></div></footer>
+
+<script>
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=document.getElementById('hair'),cx=cv.getContext('2d');
+const shades=['#7c2a0c','#9c3a11','#b8481a','#cf5f24','#e27c36','#f0a052'];
+let W,H,S=[],F=[],m={x:-999,y:-999,vx:0,down:false};
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);seed()}
+function fringe(x){const u=x/W;return H*(.44+.07*Math.sin(u*7+1)+.045*Math.sin(u*17)+.03*Math.sin(u*41))}
+function seed(){S=[];F=[];const n=Math.round(Math.min(1500,W*1.05));
+ for(let i=0;i<n;i++){const x=(i+Math.random())/n*(W+80)-40,L=fringe(x)*(.8+Math.random()*.27);
+ S.push({x,L,full:L,o:0,v:0,b:(Math.random()-.5)*60+Math.sin(x/W*11)*70,w:1.4+Math.random()*3.6,c:Math.random()*6|0,k:.018+Math.random()*.02,p:x*.006+Math.random()})}
+ S.sort((a,b)=>a.c-b.c)}
+function at(s,y){const t=y/s.full;return s.x+(s.o+s.b)*t*t+Math.sin(t*4.4)*s.b*.4}
+function snip(px,py){for(const s of S){if(py<s.L-4&&Math.abs(at(s,py)-px)<30){const cut=s.L-py;if(F.length<900)F.push({x:at(s,py),y:py,l:cut,a:0,va:(Math.random()-.5)*.09,vx:(Math.random()-.5)*2,vy:Math.random()*2,c:s.c,w:s.w});s.L=Math.max(26,py-Math.random()*7)}}}
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;m.vx=x-m.x;if(Math.abs(m.vx)>200)m.vx=0;const ox=m.x;m.x=x;m.y=y;
+ if(m.down||e.pointerType==='touch'){const k=Math.max(1,Math.ceil(Math.abs(x-ox)/30));if(ox>-900)for(let i=1;i<=k;i++)snip(ox+(x-ox)*i/k,y)}
+ for(const s of S)if(y<s.L+40&&Math.abs(at(s,Math.min(y,s.L))-x)<56)s.v+=m.vx*.24*(y/s.full);if(still)draw(0)});
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();m.x=e.clientX-r.left;m.y=e.clientY-r.top;m.down=true;snip(m.x,m.y)});
+addEventListener('pointerup',()=>{m.down=false});cv.addEventListener('pointerleave',()=>{m.x=m.y=-999});
+document.getElementById('grow').onclick=()=>{S.forEach(s=>s.g=1);if(still){S.forEach(s=>s.L=s.full);draw(0)}};
+function draw(t){cx.clearRect(0,0,W,H);cx.lineCap='round';
+ for(const s of S){s.v+=-s.o*s.k+(still?0:Math.sin(t*.0009+s.p)*.09);s.v*=.9;s.o+=s.v;if(s.g){s.L+=(s.full-s.L)*.05+.4;if(s.L>=s.full){s.L=s.full;s.g=0}}
+  cx.strokeStyle=shades[s.c];cx.lineWidth=s.w;cx.beginPath();cx.moveTo(s.x,-8);
+  for(let i=1;i<=5;i++){const y=s.L*i/5;cx.lineTo(at(s,y),y)}cx.stroke()}
+ F=F.filter(f=>f.y<H+f.l);for(const f of F){f.vy+=.32;f.vx*=.99;f.x+=f.vx;f.y+=f.vy;f.a+=f.va;cx.strokeStyle=shades[f.c];cx.lineWidth=f.w;cx.beginPath();cx.moveTo(f.x,f.y);cx.quadraticCurveTo(f.x+Math.sin(f.a)*f.l*.5+8,f.y+Math.cos(f.a)*f.l*.5,f.x+Math.sin(f.a)*f.l,f.y+Math.cos(f.a)*f.l);cx.stroke()}}
+let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);
+function loop(t){if(vis)draw(t);if(!still)requestAnimationFrame(loop)}
+let lw=0;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;size();if(still)draw(0);heads()}});lw=innerWidth;size();loop(0);
+
+/* макушки мастеров: три фактуры волос */
+function heads(){document.querySelectorAll('.men canvas').forEach((c,n)=>{const d=2,w=c.clientWidth,h=300,g=c.getContext('2d');c.width=w*d;c.height=h*d;g.scale(d,d);const type=c.dataset.t,X=w/2,Y=196;
+ g.fillStyle=['#e9b48f','#f0c7a4','#b97a52'][n];g.beginPath();g.ellipse(X,Y+30,76,96,0,0,7);g.fill();g.beginPath();g.ellipse(X-77,Y+34,13,21,0,0,7);g.ellipse(X+77,Y+34,13,21,0,0,7);g.fill();g.fillStyle='#2c0f16';g.fillRect(X-44,Y+16,30,6);g.fillRect(X+14,Y+16,30,6);
+ const pal=[['#3a1a12','#5a2b1c','#23100c'],['#cf5f24','#e27c36','#9c3a11'],['#1c0b10','#35151c','#4b2229']][n];g.lineCap='round';
+ for(let i=0;i<(type==='curl'?420:1000);i++){const a=Math.PI*(1.0+Math.random()),q=.72+Math.random()*.34,x=X+Math.cos(a)*78*q,y=Y+Math.sin(a)*88*q+8;if(y>Y-14&&Math.abs(x-X)<62)continue;g.strokeStyle=pal[i%3];g.beginPath();
+  if(type==='short'){const side=Math.abs(x-X)>58;g.lineWidth=side?1:2.4;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*(side?4:16)+4,y+Math.sin(a)*(side?4:24))}
+  else if(type==='wave'){g.lineWidth=3;g.moveTo(x,y);g.bezierCurveTo(x+24,y-46,x+58,y-14,x+(x>X?44:-26),y+34+Math.random()*20)}
+  else{g.lineWidth=2.6;g.arc(x+Math.cos(a)*14,y+Math.sin(a)*14,5+Math.random()*9,Math.random()*6,Math.random()*6+4)}g.stroke()}
+ if(type==='curl'){for(let i=0;i<260;i++){const a=Math.PI*Math.random(),q=.8+Math.random()*.3;g.strokeStyle=pal[i%3];g.lineWidth=2.4;g.beginPath();g.arc(X+Math.cos(a)*70*q,Y+62+Math.sin(a)*62*q,3+Math.random()*6,0,5);g.stroke()}}
+})}heads();
+
+/* запись */
+const P=[['Klipp','45 min',490],['Klipp og skjegg','75 min',720],['Skjegg','30 min',320],['Maskinklipp','20 min',280],['Barneklipp','40 min',360]];
+const st={s:0,who:'Leo',day:'',time:'15:30'},ul=document.getElementById('list');
+P.forEach((p,i)=>{const li=document.createElement('li');li.innerHTML=`<button><b>${p[0]}</b><i>${p[1]}</i><em>${p[2]} kr</em></button>`;li.firstChild.onclick=()=>{st.s=i;upd()};ul.append(li)});
+const dd=document.getElementById('days');for(let i=1;i<6;i++){const d=new Date();d.setDate(d.getDate()+i);const b=document.createElement('button');b.textContent=d.toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'short'});dd.append(b);if(i==1)st.day=b.textContent}
+document.querySelectorAll('.chips').forEach(c=>c.onclick=e=>{if(e.target.tagName==='BUTTON'){st[c.dataset.k]=e.target.textContent;upd()}});
+const ok=document.getElementById('ok');
+function upd(){[...ul.children].forEach((l,i)=>l.firstChild.setAttribute('aria-pressed',i===st.s));document.querySelectorAll('.chips').forEach(c=>[...c.children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===st[c.dataset.k])));
+ t1.textContent=`${P[st.s][0]}, ${P[st.s][1]}, ${P[st.s][2]} kr`;t2.textContent=`${st.who}, ${st.day}, ${st.time}`;ok.textContent='Bekreft timen';ok.disabled=false}
+const t1=document.getElementById('t1'),t2=document.getElementById('t2');
+ok.onclick=()=>{ok.textContent='Ferdig (dette er en demo, ingenting er sendt)'};upd();
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Første knekk kaffebrenneri</title>
+<meta name="description" content="Konseptside for et kaffebrenneri der bønnen brennes rett på siden.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Вся палитра страницы зависит от температуры зерна. Кривая обжарки служит ползунком. */
+:root{--bg:#e2a15a;--ink:#2a1206;--hot:#d9381e;--paper:#f7e6c8;
+--d:"Unbounded","Arial Black",sans-serif;--b:"Rubik","Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.55 var(--b);overflow-x:hidden}
+a{color:inherit}:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.wrap{max-width:1320px;margin:auto;padding-inline:clamp(18px,4vw,52px)}
+.hero{position:relative;height:min(100svh,900px);min-height:680px;overflow:hidden}
+#bean{position:absolute;left:73%;top:41%;width:min(96vw,800px);aspect-ratio:1;transform:translate(-50%,-50%)}
+nav{position:absolute;inset:26px 0 auto;z-index:3}nav .wrap{display:flex;justify-content:space-between;align-items:center;font-weight:500}
+nav b{font:800 17px var(--d)}
+nav button{font:500 17px var(--b);background:none;border:0;color:inherit;cursor:pointer;padding:8px 0}
+h1{position:absolute;z-index:2;left:0;right:0;top:21%;font:800 clamp(42px,7vw,112px)/1.02 var(--d);letter-spacing:-.05em;pointer-events:none}
+h1 span{display:block}
+.temp{position:absolute;z-index:2;left:0;right:0;bottom:178px}
+.temp .wrap{display:flex;justify-content:space-between;align-items:end;gap:20px}
+.temp strong{font:300 clamp(40px,5vw,74px)/1 var(--d);letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.temp p{max-width:30ch;font-weight:500}
+.curve{position:absolute;inset:auto 0 0;height:170px;z-index:3;cursor:ew-resize;touch-action:pan-y}
+.curve svg{width:100%;height:100%;display:block}.curve input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.curve:focus-within{outline:3px solid var(--hot);outline-offset:-3px}
+section{padding:clamp(70px,9vw,130px) 0}
+h2{font:800 clamp(30px,4.6vw,66px)/1.05 var(--d);letter-spacing:-.04em;text-wrap:balance;max-width:16ch}
+.lots{background:var(--ink);color:var(--paper)}
+.lot{display:grid;grid-template-columns:90px 1.2fr 1.3fr auto auto;gap:14px 34px;align-items:center;border-top:1px solid #ffffff38;padding:26px 0}
+.lot:first-of-type{margin-top:50px}.lot i{width:74px;height:46px;border-radius:50%;position:relative;transform:rotate(-24deg);box-shadow:inset -8px -8px 14px #0007,inset 6px 6px 12px #fff3}
+.lot i:after{content:"";position:absolute;left:8px;right:8px;top:50%;height:12px;margin-top:-6px;border-top:3px solid #0008;border-radius:50%}
+.lot h3{font:500 24px/1.2 var(--d);letter-spacing:-.03em}.lot em{font:300 24px var(--d);font-style:normal;white-space:nowrap}
+.btn{font:500 17px/1 var(--b);padding:16px 24px;border:0;background:var(--hot);color:#fff;cursor:pointer;border-radius:99px;text-decoration:none;transition:transform .2s}.btn:hover{transform:scale(1.05)}
+.sub .wrap{display:grid;grid-template-columns:1fr 1fr;gap:50px}
+.sub output{display:block;font:300 clamp(38px,6vw,86px)/1 var(--d);letter-spacing:-.05em;margin:6px 0 20px}
+.sub input{width:100%;accent-color:var(--ink);height:34px}
+footer{padding:28px 0;font-size:16px}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between}
+@media(max-width:820px){.lot{grid-template-columns:76px minmax(0,1fr) auto;gap:14px 16px}.lot h3{font-size:19px}.lot em{font-size:19px}.lot p{grid-column:1/-1;grid-row:2}.lot .btn{grid-column:1/-1}.sub .wrap{grid-template-columns:1fr}h1{top:12%;font-size:12vw}#bean{left:50%;top:50%}.temp p{font-size:16px;max-width:22ch;line-height:1.35}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+<nav><div class="wrap"><b>Første knekk</b><button id="cart">Handlekurv: 0</button></div></nav>
+<h1 class="wrap"><span>Hør når</span><span>den er klar</span></h1>
+<canvas id="bean" aria-hidden="true"></canvas>
+<div class="temp"><div class="wrap"><strong id="deg">202 °C</strong><p id="note" aria-live="polite"></p></div></div>
+<div class="curve"><svg id="svg" preserveAspectRatio="none" aria-hidden="true"></svg><input id="r" type="range" min="0" max="100" value="68" aria-label="Brenningsgrad"></div>
+</header>
+
+<section class="lots"><div class="wrap"><h2>Brent denne uken</h2><div id="lots"></div></div></section>
+
+<section class="sub"><div class="wrap"><div><h2>Hvor mye drikker du?</h2><br><p style="max-width:44ch">Vi regner 18 gram per doble espresso og leverer akkurat det du trenger til neste brenning.</p></div>
+<div><label for="cups">Kopper om dagen</label><output id="cupsOut"></output><input id="cups" type="range" min="1" max="10" value="3"><p id="calc" style="margin:22px 0;font-weight:500"></p><button class="btn" id="subbtn">Start abonnement</button></div></div></section>
+
+<footer><div class="wrap"><span>Første knekk er et konsept, brenneriet finnes ikke</span><a href="../index.html#sites">Tilbake til porteføljen</a></div></footer>
+
+<script>
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ключевые точки: t, температура, фон, зерно, текст, подпись */
+const K=[[0,25,[158,178,128],[136,150,98],[28,38,16],'Grønn bønne. Lukter høy og slett ikke kaffe ennå.'],
+[.4,150,[226,196,104],[196,158,74],[58,34,6],'Gulning. Lukter ferskt brød, fukten er nesten borte.'],
+[.64,196,[228,158,84],[142,80,36],[42,18,6],'Første knekk. Lys brenning: bær, sitrus, te.'],
+[.82,214,[196,98,50],[88,42,20],[34,12,4],'Middels brenning. Karamell, nøtter, rolig syrlighet.'],
+[1,228,[74,34,22],[36,18,12],[246,222,188],'Andre knekk. Mørk sjokolade, røyk, fyldig kropp.']];
+const mix=(a,b,t)=>a+(b-a)*t;
+function sample(t){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1],u=(t-a[0])/(b[0]-a[0]),c=n=>a[n].map((v,j)=>mix(v,b[n][j],u));let note=K[0][5];for(const k of K)if(t>=k[0]-.05)note=k[5];return{deg:mix(a[1],b[1],u),bg:c(2),bean:c(3),ink:t>.93?K[4][4]:t<.35?K[0][4]:K[2][4],note}}
+let T=.68,cur=.2;
+const rgb=c=>`rgb(${c.map(Math.round)})`;
+function curveY(t){return 152-Math.pow(sample(t).deg/228,1.25)*112}
+function paint(t){const s=sample(t);document.documentElement.style.setProperty('--bg',rgb(s.bg));const hero=$('top');hero.style.color=rgb(s.ink);$('deg').textContent=Math.round(s.deg)+' °C';if($('note').textContent!==s.note)$('note').textContent=s.note;
+ document.querySelector('.sub').style.color=document.querySelector('footer').style.color=rgb(s.ink);
+ const w=innerWidth;let p='';for(let i=0;i<=80;i++)p+=(i?'L':'M')+(i/80*w).toFixed(1)+' '+curveY(i/80).toFixed(1);const x=t*w,y=curveY(t),c=rgb(s.ink);
+ let q='';for(let i=0;i<=80;i++){const u=i/80*t;q+=(i?'L':'M')+(u*w).toFixed(1)+' '+curveY(u).toFixed(1)}
+ const lab=[[.4,'150° gulning'],[.64,'196° første knekk'],[.9,'224° andre knekk']].filter((_,i)=>w>700||i==1).map(l=>`<line x1="${l[0]*w}" x2="${l[0]*w}" y1="${curveY(l[0])}" y2="150" stroke="${c}" stroke-dasharray="3 4"/><text x="${l[0]*w+8}" y="150" fill="${c}" font-size="15" font-family="Rubik">${l[1]}</text>`).join('');
+ $('svg').setAttribute('viewBox',`0 0 ${w} 170`);$('svg').innerHTML=`<path d="${q}L${x} 170L0 170Z" fill="${c}" opacity=".12"/><path d="${p}" fill="none" stroke="${c}" stroke-width="2" opacity=".4"/><path d="${q}" fill="none" stroke="#d9381e" stroke-width="5"/>${lab}<circle cx="${x}" cy="${y}" r="15" fill="#d9381e"/><path d="M${x-5} ${y-5}l-4 5l4 5M${x+5} ${y-5}l4 5l-4 5" stroke="#fff" stroke-width="2" fill="none"/>`}
+$('r').oninput=e=>{T=e.target.value/100;if(still){cur=T;paint(cur);gl&&frame(0)}};
+
+/* зерно: raymarching в шейдере */
+const cv=$('bean'),gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true});let U={};
+const fs=`precision highp float;uniform vec2 R;uniform float t,h;uniform vec3 C;uniform vec2 M;
+float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=vec4(0,57,113,170)+dot(i,vec3(1,57,113));
+#define H(x) fract(sin(x)*43758.5453)
+return mix(mix(mix(H(a.x),H(a.x+1.),f.x),mix(H(a.y),H(a.y+1.),f.x),f.y),mix(mix(H(a.z),H(a.z+1.),f.x),mix(H(a.w),H(a.w+1.),f.x),f.y),f.z);}
+mat2 r(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+vec3 rot(vec3 p){p.xy*=r(.55);p.yz*=r(.25+M.y*.5+sin(t*.4)*.12);p.xz*=r(-.2+M.x*.7+sin(t*.3)*.3);return p;}
+float map(vec3 q){vec3 p=rot(q);float g=1.+h*.13;p/=g;
+ vec3 e=vec3(1.18,.8,.62);if(p.z>0.)e.z=.36;
+ float k0=length(p/e),k1=length(p/(e*e));float d=k0*(k0-1.)/k1;
+ float c=p.y-.1*sin(p.x*2.6);float gr=exp(-c*c*(170.-h*60.))*smoothstep(1.14,.75,abs(p.x));if(p.z>0.)d+=gr*.2;
+ float w=n3(p*vec3(5.,11.,8.))-.5;d+=w*.03*(1.15-h*.75);
+ float cr=abs(n3(p*4.3+3.)-.5);d+=smoothstep(.03,0.,cr)*.035*smoothstep(.62,1.,h);
+ return d*g*.72;}
+void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y;vec3 o=vec3(u*1.55,3.),d=vec3(0,0,-1);float s=0.,x=1.;
+ for(int i=0;i<90;i++){x=map(o+d*s);if(x<.002||s>5.)break;s+=x;}
+ if(s>5.||x>.02){float sh=smoothstep(1.,.0,length((u-vec2(.04,-.76))*vec2(1.3,5.2)));gl_FragColor=vec4(0,0,0,sh*.34);return;}
+ vec3 p=o+d*s;vec2 e=vec2(.003,0);vec3 n=normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));
+ vec3 l=normalize(vec3(-.6,.85,.75));vec3 q=rot(p);float c=q.y-.1*sin(q.x*2.6);
+ float dif=max(dot(n,l),0.),rim=pow(1.-max(n.z,0.),3.);float sp=pow(max(dot(reflect(-l,n),vec3(0,0,1)),0.),mix(14.,46.,h));
+ vec3 a=C*(.78+.45*n3(q*vec3(7.,20.,12.)));float seam=q.z>0.?exp(-c*c*260.)*smoothstep(1.2,.8,abs(q.x)):0.;a=mix(a,mix(C*1.6+.08,C*.35,h*.6+.2),seam*.75);
+ vec3 col=a*(.3+dif*1.05)+vec3(1.,.72,.42)*rim*.28+vec3(1.,.93,.82)*sp*mix(.12,.75,h*h);
+ gl_FragColor=vec4(pow(col,vec3(.92)),1.);}`;
+if(gl){const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
+const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(P);gl.useProgram(P);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(P,0,'p');gl.vertexAttribPointer(gl.getAttribLocation(P,'p'),2,gl.FLOAT,false,0,0);
+for(const k of['R','t','h','C','M'])U[k]=gl.getUniformLocation(P,k);const px=Math.min(900,cv.clientWidth*Math.min(devicePixelRatio,1.5));cv.width=cv.height=px;gl.viewport(0,0,px,px)}
+let mx=0,my=0,sx=0,sy=0,vis=true,last=-1;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1});
+new IntersectionObserver(e=>vis=e[0].isIntersecting).observe($('top'));
+function frame(ms){if(!still)requestAnimationFrame(frame);if(!vis)return;cur+=(T-cur)*.07;if(Math.abs(cur-last)>.0004){paint(cur);last=cur}
+ sx+=(mx-sx)*.05;sy+=(my-sy)*.05;if(gl){const c=sample(cur).bean.map(v=>v/255);gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.t,ms/1000);gl.uniform1f(U.h,cur);gl.uniform3fv(U.C,c);gl.uniform2f(U.M,sx,sy);gl.drawArrays(gl.TRIANGLES,0,3)}}
+addEventListener('resize',()=>{paint(cur)});if(still)cur=T;paint(cur);requestAnimationFrame(frame);
+
+const L=[['Etiopia, Guji','Vasket. Bergamott, aprikos, svart te.',.64,169],['Colombia, Huila','Honningprosessert. Rødt eple, karamell.',.74,159],['Brasil, Cerrado','Bærtørket. Hasselnøtt, melkesjokolade.',.84,139],['Blandingen Andre knekk','Til mokkakanne og melk. Kakao, sviske, røyk.',.98,129]];
+let n=0;L.forEach(l=>{const e=document.createElement('article');e.className='lot';e.innerHTML=`<i style="background:${rgb(sample(l[2]).bean)}"></i><h3>${l[0]}</h3><p>${l[1]} Tømmes ved ${Math.round(sample(l[2]).deg)} °C.</p><em>${l[3]} kr</em><button class="btn">Kjøp 250 g</button>`;e.querySelector('button').onclick=()=>{$('cart').textContent='Handlekurv: '+ ++n};$('lots').append(e)});
+$('cart').onclick=()=>document.querySelector('.lots').scrollIntoView();
+$('cups').oninput=()=>{const c=+$('cups').value,g=c*18*14,packs=Math.ceil(g/250);$('cupsOut').textContent=c;$('calc').textContent=`${g} g på to uker. Vi leverer ${packs} ${packs===1?'pose':'poser'} à 250 g for ${packs*139} kr.`;$('subbtn').textContent='Start abonnement'};$('cups').oninput();
+$('subbtn').onclick=()=>$('subbtn').textContent='Dette er en demo, ingenting er bestilt';
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fjeld hytter</title>
+<meta name="description" content="Konseptside for en hyttebygger med 3D-konfigurator.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Первый экран и есть конфигуратор: дом в снегу, солнце на ползунке. Ниже чертёж и смета. */
+:root{--snow:#e8edf1;--ink:#16232f;--pine:#234238;--line:#9fb0bc;--lamp:#ffb454;
+--d:"Forum",Georgia,serif;--b:"Onest","Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--snow);color:var(--ink);font:400 17px/1.6 var(--b);overflow-x:hidden}
+a{color:inherit}:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+.wrap{max-width:1280px;margin:auto;padding-inline:clamp(18px,4vw,48px)}
+.hero{position:relative;height:min(100svh,900px);min-height:700px;overflow:hidden;background:#9fc0d8;color:#fff}
+#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.top{position:absolute;inset:26px 0 auto;pointer-events:none}
+.top .wrap{display:flex;justify-content:space-between;align-items:start;gap:20px}
+.name{font:400 30px/1 var(--d)}.top a{pointer-events:auto;font-weight:500}
+h1{position:absolute;left:0;right:0;top:92px;font:400 clamp(46px,7.4vw,112px)/.95 var(--d);letter-spacing:-.02em;pointer-events:none;text-shadow:0 2px 30px #0b1a2855}
+.panel{position:absolute;right:max(clamp(18px,4vw,48px),calc((100vw - 1184px)/2));bottom:30px;width:330px;background:#0f1c27e8;padding:24px;display:grid;gap:16px}
+.panel legend,.panel label{font-size:16px;color:#c6d4de}
+fieldset{border:0;padding:0;min-width:0}
+.opt{display:flex;gap:6px;margin-top:8px}
+.opt button{flex:1;font:500 16px/1.1 var(--b);min-height:44px;color:#fff;background:#ffffff14;border:1px solid transparent;cursor:pointer;padding:6px}
+.opt button:hover{background:#ffffff2b}.opt button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #ffffff3a;padding-top:14px}
+.sum b{white-space:nowrap;font:400 33px/1 var(--d);font-variant-numeric:tabular-nums}
+.sun{position:absolute;left:max(clamp(18px,4vw,48px),calc((100vw - 1184px)/2));bottom:30px;width:300px;background:#0f1c27e8;padding:18px 24px 14px}
+.sun output{font:400 54px/1 var(--d);display:block}.sun input{width:100%;accent-color:var(--lamp);height:36px}
+section{padding:clamp(70px,9vw,130px) 0}
+h2{font:400 clamp(36px,5vw,68px)/1 var(--d);letter-spacing:-.015em;text-wrap:balance}
+.plan .wrap{display:grid;grid-template-columns:1.6fr 1fr;gap:60px;align-items:center}
+#plan{width:100%;height:auto;display:block}
+dl{display:grid;grid-template-columns:1fr auto;margin-top:26px}dt,dd{padding:13px 0;border-bottom:1px solid var(--line);margin:0}dd{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.steps{background:var(--pine);color:#eef4ef}
+ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px}
+ol li{border-top:2px solid #eef4ef;padding:18px 26px 0 0;position:relative}
+ol b{display:block;font:400 30px/1.1 var(--d);margin-bottom:8px}
+.ask .wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px}
+form{display:grid;gap:16px}form label{display:grid;gap:6px;font-weight:500}
+input[type=text]{font:400 18px var(--b);padding:14px;border:1px solid var(--line);background:#fff;color:var(--ink);width:100%}
+.btn{font:600 17px/1 var(--b);background:var(--ink);color:#fff;border:0;padding:19px 26px;cursor:pointer;justify-self:start}.btn:hover{background:var(--pine)}
+footer{padding:28px 0;border-top:1px solid var(--line);font-size:16px}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between}
+@media(max-width:860px){.hero{height:auto;min-height:0;padding-top:min(118vw,560px)}#scene{height:min(118vw,560px);bottom:auto}.panel,.sun{position:relative;inset:auto;width:auto}.sun{padding:14px 18px;background:#0f1c27}.panel{background:#0f1c27}.plan .wrap,.ask .wrap{grid-template-columns:1fr}ol{grid-template-columns:1fr 1fr;gap:34px 0}h1{top:76px}}
+</style>
+</head>
+<body>
+<header class="hero">
+<canvas id="scene" aria-label="3D-modell av hytta"></canvas>
+<div class="top"><div class="wrap"><span class="name">Fjeld</span><a href="#ask">Snakk om tomta</a></div></div>
+<h1 class="wrap">Hytta som<br>venter på snø</h1>
+<div class="sun"><output id="clock">16:30</output><label for="time">Flytt på sola</label><input id="time" type="range" min="6" max="23" step="0.25" value="16.75"></div>
+<div class="panel">
+<fieldset><legend>Lengde</legend><div class="opt" data-k="n"><button data-v="2">2 moduler</button><button data-v="3">3 moduler</button><button data-v="4">4 moduler</button></div></fieldset>
+<fieldset><legend>Kledning</legend><div class="opt" data-k="c"><button data-v="larch">Lerk</button><button data-v="tar">Tjæret</button><button data-v="red">Rød</button></div></fieldset>
+<fieldset><legend>Tillegg</legend><div class="opt" data-k="x"><button data-v="deck">Terrasse</button><button data-v="stove">Ovn</button></div></fieldset>
+<div class="sum"><span id="area"></span><b id="price"></b></div></div>
+</header>
+
+<section class="plan"><div class="wrap"><svg id="plan" viewBox="0 0 760 420" role="img" aria-label="Plantegning"></svg>
+<div><h2>Planen endrer seg med hytta</h2><dl id="spec"></dl></div></div></section>
+
+<section class="steps"><div class="wrap"><h2>Fra tomt til nøkler</h2><ol>
+<li><b>Tomt</b>Vi ser på helning, adkomst og hvor sola kommer fra.</li>
+<li><b>Prosjekt</b>To uker til tegninger, kalkyle og avklaringer.</li>
+<li><b>Verksted</b>Modulene bygges under tak, så treverket holder seg tørt.</li>
+<li><b>Montering</b>Vi setter hytta på peler i løpet av noen dager.</li></ol></div></section>
+
+<section class="ask" id="ask"><div class="wrap"><div><h2>Fortell om stedet</h2><br><p id="echo" style="max-width:42ch"></p></div>
+<form id="f"><label>Hvor ligger tomta?<input type="text" id="where" placeholder="For eksempel ved vannet, sørvendt"></label><label>Hvordan når vi deg?<input type="text" id="how" placeholder="Telefon eller e-post"></label><button class="btn">Be om pristilbud</button></form></div></section>
+<footer><div class="wrap"><span>Fjeld er et konsept, firmaet finnes ikke</span><a href="../index.html#sites">Tilbake til porteføljen</a></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S={n:3,c:'larch',deck:true,stove:true,h:16.75};
+const names={larch:'lerk',tar:'tjæret panel',red:'rødt panel'},cols={larch:0xb77f4c,tar:0x2b2a2a,red:0x9b2f24};
+const fmt=n=>n.toLocaleString('nb-NO')+' kr';
+function info(){const area=S.n*18,p=S.n*360000+(S.c==='tar'?S.n*16000:0)+(S.deck?78000:0)+(S.stove?55000:0);return{area,p}}
+
+let build=()=>{},light=()=>{};
+if(window.THREE){
+const cv=$('scene'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,300);sc.fog=new THREE.Fog(0xffffff,34,150);
+const hemi=new THREE.HemisphereLight(0xffffff,0x8899aa,.6),sun=new THREE.DirectionalLight(0xffffff,2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,far:120});sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;sc.add(hemi,sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.9},o));
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+/* снег */
+const hill=(x,z)=>{const r=Math.hypot(x,z),k=Math.min(1,Math.max(0,(r-9)/14));return k*(Math.sin(x*.16)*1.1+Math.cos(z*.19+1)*1.0+Math.sin((x+z)*.33)*.35)+Math.max(0,(-z-24)*.32)*(1+.3*Math.sin(x*.11))};
+const g=new THREE.PlaneGeometry(190,150,150,120);g.rotateX(-Math.PI/2);const ps=g.attributes.position;for(let i=0;i<ps.count;i++)ps.setY(i,hill(ps.getX(i),ps.getZ(i)));g.computeVertexNormals();const land=new THREE.Mesh(g,M(0xf2f6fa,{roughness:.95}));land.receiveShadow=true;sc.add(land);
+/* горы */
+const mg=new THREE.BufferGeometry(),mv=[];const ridge=x=>13+7*Math.sin(x*.07+1)+5*Math.sin(x*.17)+2.5*Math.abs(Math.sin(x*.41));for(let x=-110;x<110;x+=4){const a=ridge(x),b=ridge(x+4);mv.push(x,-2,-70,x+4,-2,-66,x,a,-84,x+4,-2,-66,x+4,b,-84,x,a,-84)}mg.setAttribute('position',new THREE.Float32BufferAttribute(mv,3));mg.computeVertexNormals();sc.add(new THREE.Mesh(mg,M(0xb9cbd9,{flatShading:true,side:2})));
+/* ели */
+const cone=new THREE.ConeGeometry(1,1,7),N=170,tr=new THREE.InstancedMesh(cone,M(0x24463c,{flatShading:true}),N*3),sn=new THREE.InstancedMesh(cone,M(0xf4f8fb,{flatShading:true}),N*3),o=new THREE.Object3D();tr.castShadow=true;let k=0;
+while(k<N*3){const x=(rnd()-.5)*105,z=-rnd()*48+9;if(Math.hypot(x*.8,z)<11||(z>-5&&Math.abs(x)<16))continue;const h=2.6+rnd()*4.2;for(let j=0;j<3;j++){const w=h*(.27-j*.065);o.position.set(x,hill(x,z)+h*(.27+j*.24),z);o.rotation.y=rnd()*6;o.scale.set(w,h*.46,w);o.updateMatrix();tr.setMatrixAt(k,o.matrix);o.position.y+=h*.085;o.position.x-=.05*w;o.scale.set(w*.72,h*.33,w*.72);o.updateMatrix();sn.setMatrixAt(k,o.matrix);k++}}sc.add(tr,sn);
+/* дом: А-образные модули */
+const house=new THREE.Group();sc.add(house);const glass=M(0x243746,{roughness:.12,metalness:.3,emissive:0xffa040,emissiveIntensity:0,side:2}),dark=M(0x1c2024),snowM=M(0xffffff),lamps=[0,1].map(()=>{const l=new THREE.PointLight(0xffa850,0,17,2);sc.add(l);return l});
+const box=(w,h,d,m,x,y,z,p=house)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;p.add(b);return b};
+let smoke=[];
+build=()=>{house.clear();smoke=[];const wood=M(cols[S.c]),wood2=M(new THREE.Color(cols[S.c]).multiplyScalar(.82)),L=S.n*2.35,Hh=5.2,B=2.75,sl=Math.hypot(Hh,B),an=Math.atan2(B,Hh);
+ house.position.set(0,.55,0);house.rotation.y=-.62;box(5.4,.24,L+.1,dark,0,0,0);
+ for(let i=0;i<S.n*2;i++)for(const s of[-1,1])box(.22,1.4,.22,dark,s*2.2,-.6,-L/2+.6+i*(L-1.2)/(S.n*2-1));
+ for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*B/2,Hh/2+.1,0);p.rotation.z=s*an;house.add(p);const cnt=Math.round(L/.29);for(let i=0;i<cnt;i++)box(.16,sl+.35,.27,i%2?wood:wood2,0,0,-L/2+(i+.5)*L/cnt,p);
+  box(.24,sl*.5,L+.12,snowM,s*.17,sl*.24,0,p);
+  for(let i=0;i<S.n;i++){const z=-L/2+(i+.5)*L/S.n;box(.3,1.75,1.1,dark,s*.06,-1.35,z,p);box(.34,1.55,.92,glass,s*.07,-1.35,z,p)}}
+ for(const e of[-1,1]){const z=e*(L/2-.32),sh=new THREE.Shape();sh.moveTo(-B+.12,.1);sh.lineTo(B-.12,.1);sh.lineTo(0,Hh-.12);const f=new THREE.Mesh(new THREE.ShapeGeometry(sh),e>0?glass:wood);f.position.z=z;if(e<0)f.material=M(cols[S.c],{side:2});house.add(f);
+  if(e>0){for(const x of[-1.25,0,1.25])box(.1,(1-Math.abs(x)/B)*Hh-.1,.12,dark,x,(1-Math.abs(x)/B)*Hh/2,z+.03);box(B*1.12,.12,.14,dark,0,2.35,z+.03)}}
+ if(S.deck){const cnt=11;for(let i=0;i<cnt;i++)box(6.2,.12,.27,i%2?wood:wood2,0,.02,L/2+.2+i*.3);for(const x of[-2.8,2.8])box(.2,1.2,.2,dark,x,-.55,L/2+3);box(2.2,.1,.5,wood,0,-.32,L/2+3.7);const seat=box(.8,.12,.8,wood2,-1.9,.5,L/2+1.8);seat.rotation.x=-.2;const bk=box(.8,.9,.1,wood2,-1.9,.92,L/2+1.45);bk.rotation.x=-.35;box(.09,.5,.7,dark,-2.2,.28,L/2+1.8);box(.09,.5,.7,dark,-1.6,.28,L/2+1.8)}
+ if(S.stove){const c=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,2.3,12),dark);c.position.set(1.05,4.9,-L/4);c.castShadow=true;house.add(c);for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.3,9,7),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.3,depthWrite:false}));m.userData={i,z:-L/4};house.add(m);smoke.push(m)}}
+ lamps[0].position.set(1.5,1.9,L/2+2.2);lamps[0].position.applyAxisAngle(new THREE.Vector3(0,1,0),-.62);lamps[1].position.set(-4,1.6,0).applyAxisAngle(new THREE.Vector3(0,1,0),-.62);need=1};
+/* небо по часам */
+const Q=[[6,0x243a5e,0xe0a58e,0xffb48a,.5,.4],[8.5,0x7fb0d6,0xf3dcc3,0xffe0b8,2.2,.65],[13,0x4f97cf,0xcfe6f5,0xfff6e6,2.7,.75],[16.5,0x7690b5,0xf5bf8d,0xffb070,2.3,.5],[18,0x33406e,0xe07b58,0xff7a45,1,.34],[19.5,0x101c3c,0x3f4d7c,0x7f97d8,.35,.24],[23,0x060d1f,0x17274a,0x8aa6e6,.34,.17]].map(q=>[q[0],new THREE.Color(q[1]),new THREE.Color(q[2]),new THREE.Color(q[3]),q[4],q[5]]);
+const sky=document.createElement('canvas');sky.width=4;sky.height=256;const sx=sky.getContext('2d'),skyT=new THREE.CanvasTexture(sky);skyT.encoding=THREE.sRGBEncoding;sc.background=skyT;let need=1,glow=0;
+light=()=>{const h=S.h;let i=0;while(i<Q.length-2&&h>Q[i+1][0])i++;const a=Q[i],b=Q[i+1],u=(h-a[0])/(b[0]-a[0]),c=n=>a[n].clone().lerp(b[n],u),t=c(1),l=c(2);const gr=sx.createLinearGradient(0,0,0,170);gr.addColorStop(0,'#'+t.getHexString());gr.addColorStop(1,'#'+l.getHexString());sx.fillStyle=gr;sx.fillRect(0,0,4,256);skyT.needsUpdate=true;
+ sc.fog.color.copy(l).convertSRGBToLinear();sun.color.copy(c(3));sun.intensity=(a[4]+(b[4]-a[4])*u)*.36;hemi.intensity=(a[5]+(b[5]-a[5])*u)*.95;hemi.color.copy(t).lerp(new THREE.Color(0xffffff),.45);
+ const w=h<19?(h-6)/13:(h-19)/8+.25,an=Math.PI*(1-w);sun.position.set(Math.cos(an)*42,Math.max(7,Math.sin(an)*36),24);
+ glow=Math.max(0,Math.min(1,(h-15.6)/2.6))+Math.max(0,(7.5-h)/1.5);glass.emissiveIntensity=glow*1.05;lamps[0].intensity=glow*2.4;lamps[1].intensity=glow*1.2;need=1};
+/* падающий снег */
+const fp=new Float32Array(1500);for(let i=0;i<500;i++){fp[i*3]=(rnd()-.5)*40;fp[i*3+1]=rnd()*18;fp[i*3+2]=rnd()*34-12}const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(fp,3));sc.add(new THREE.Points(fg,new THREE.PointsMaterial({color:0xffffff,size:.085,transparent:true,opacity:.85})));
+let ax=0,ay=0,tx=0,drag=null;cv.onpointerdown=e=>{drag=e.clientX-tx*300};addEventListener('pointermove',e=>{if(drag!==null)tx=Math.max(-1.1,Math.min(1.1,(e.clientX-drag)/300));need=1});addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+function fit(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;const wide=w>860;cam.setViewOffset(w,h,wide?w*.03:0,wide?-h*.075:-h*.09,w,h);cam.updateProjectionMatrix();need=1}
+addEventListener('resize',fit);let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);
+function tick(ms){requestAnimationFrame(tick);if(!vis||(still&&!need))return;need=0;const t=ms/1000;ax+=(tx-ax)*(still?1:.08);const a=ax+(still?0:Math.sin(t*.12)*.12)+.02,D=cam.aspect<1?33:27;cam.position.set(Math.sin(a)*D,5.2,Math.cos(a)*D);cam.lookAt(0,2.7,0);
+ for(const m of smoke){const q=(m.userData.i/9+t*.07)%1;m.position.set(1.05+Math.sin(q*5+t*.3)*.3*q+q*1.4,6.1+q*4.2,m.userData.z);m.scale.setScalar(.5+q*2.4);m.material.opacity=.32*(1-q)}
+ if(!still){for(let i=0;i<500;i++){fp[i*3+1]-=.022+(i%5)*.004;fp[i*3]+=Math.sin(t+i)*.006;if(fp[i*3+1]<0)fp[i*3+1]=18}fg.attributes.position.needsUpdate=true}
+ R.render(sc,cam)}
+fit();build();light();requestAnimationFrame(tick)}
+
+function plan(){const n=S.n,x0=S.deck?150:60,w=n*140,y=90,h=230,ln=(a,b,c,d,s=2)=>`<path d="M${a} ${b}L${c} ${d}" stroke="#16232f" stroke-width="${s}"/>`,tx=(x,y,t,s=17)=>`<text x="${x}" y="${y}" font-family="Onest" font-size="${s}" fill="#16232f" text-anchor="middle">${t}</text>`;
+let o=`<rect x="${x0}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#16232f" stroke-width="7"/>`;
+if(S.deck){o+=`<rect x="${x0-96}" y="${y}" width="92" height="${h}" fill="#d9c3a3" stroke="#16232f"/>`;for(let i=1;i<8;i++)o+=ln(x0-96+i*11.5,y,x0-96+i*11.5,y+h,.6);o+=tx(x0-50,y+h+28,'Terrasse',16)}
+const lv=n>2?1.55:1.15;o+=`<rect x="${x0-5}" y="${y+40}" width="10" height="${h-80}" fill="#8fb8d4"/>`+ln(x0+140*lv,y,x0+140*lv,y+82,5)+ln(x0+140*lv,y+142,x0+140*lv,y+h,5)+tx(x0+70*lv,y+h/2+6,'Stue');
+const r=w-140*lv,xr=x0+140*lv;o+=ln(xr,y+82,xr+r*.42,y+82,4)+ln(xr+r*.42,y,xr+r*.42,y+82,4)+tx(xr+r*.21,y+48,'Bad',16);
+if(n>3){o+=ln(xr+r*.5,y+112,xr+r*.5,y+h,5)+ln(xr+r*.5,y+112,xr+r*.75,y+112,5)+tx(xr+r*.24,y+186,'Soverom',16)+tx(xr+r*.76,y+186,'Soverom',16)}else o+=tx(xr+r*.5,y+186,'Soverom');
+if(S.stove)o+=`<circle cx="${xr-26}" cy="${y+28}" r="14" fill="#16232f"/>`;
+o+=ln(x0,y-34,x0+w,y-34,1)+ln(x0,y-42,x0,y-26,1)+ln(x0+w,y-42,x0+w,y-26,1)+tx(x0+w/2,y-44,(n*3).toFixed(1).replace('.',',')+' m')+tx(x0+w+30,y+h/2,'6 m',16);$('plan').setAttribute('viewBox',`${x0-(S.deck?105:12)} 20 ${w+(S.deck?165:72)} 340`);$('plan').innerHTML=o}
+function upd(){const i=info();$('area').textContent=i.area+' m²';$('price').textContent=fmt(i.p);document.querySelectorAll('.opt').forEach(q=>[...q.children].forEach(b=>b.setAttribute('aria-pressed',q.dataset.k==='x'?S[b.dataset.v]:String(S[q.dataset.k])===b.dataset.v)));
+$('spec').innerHTML=[['Areal',i.area+' m²'],['Mål',S.n*3+' × 6 m'],['Kledning',names[S.c]],['Peler',S.n*4+' stk.'],['Pris',fmt(i.p)]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+$('echo').textContent=`Vi legger ved hytta du har satt sammen: ${S.n} moduler, ${names[S.c]}${S.deck?', terrasse':''}${S.stove?', ovn':''}. Omtrent ${fmt(i.p)}.`;plan()}
+document.querySelectorAll('.opt').forEach(q=>q.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(q.dataset.k==='x')S[v]=!S[v];else S[q.dataset.k]=q.dataset.k==='n'?+v:v;build();upd()});
+const clock=()=>{$('clock').textContent=String(Math.floor(S.h)).padStart(2,'0')+':'+String(Math.round(S.h%1*60)).padStart(2,'0')};
+$('time').oninput=e=>{S.h=+e.target.value;clock();light()};$('f').onsubmit=e=>{e.preventDefault();e.target.querySelector('button').textContent='Dette er en demo, ingenting er sendt'};clock();upd();
+</script>
+</body>
+</html>
